@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Penunjang Keputusan - LP Metode Grafik (UAS)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500;600&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .code-font {
+            font-family: 'Fira Code', monospace;
+        }
+        .grid-bg {
+            background-size: 20px 20px;
+            background-image: linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen pb-12">
+
+    <!-- Header Section -->
+    <header class="border-b border-slate-800 bg-slate-900/80 sticky top-0 z-40 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div>
+                <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20 mb-1">
+                    Sistem Penunjang Keputusan (SPK)
+                </div>
+                <h1 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Linear Programming — Metode Grafik</h1>
+            </div>
+            <div class="text-xs text-slate-400 border-l sm:border-l-0 border-slate-700 pl-3 sm:pl-0">
+                <p><span class="font-semibold text-slate-200">UAS Riset Operasi / SIM</span></p>
+                <p class="text-slate-500">Ekstraksi Format NIM Otomatis</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+
+        <!-- Input Section Card -->
+        <section class="bg-slate-900 border border-slate-800 rounded-xl p-5 sm:p-6 shadow-xl">
+            <div class="flex flex-col lg:flex-row gap-6 items-start lg:items-center justify-between">
+                <div class="w-full lg:w-1/2 space-y-3">
+                    <label for="nimInput" class="block text-sm font-semibold text-slate-200">
+                        Masukkan Nomor Induk Mahasiswa (NIM) <span class="text-rose-400">*</span>
+                    </label>
+                    <div class="flex gap-2">
+                        <div class="relative flex-1">
+                            <input type="text" id="nimInput" maxlength="10" placeholder="Contoh: 2454030934" 
+                                value="2454030934"
+                                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-2.5 text-slate-100 font-mono tracking-widest text-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all">
+                        </div>
+                        <button id="btnCalculate" onclick="processNIM()" 
+                            class="bg-blue-600 hover:bg-blue-500 text-white font-semibold px-6 py-2.5 rounded-lg shadow-lg shadow-blue-600/20 transition-all flex items-center gap-2 shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7hr6m-6 4h6m-6 4h6M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            Hitung LP
+                        </button>
+                    </div>
+                    <p class="text-xs text-slate-400">Pastikan NIM minimal 10 digit angka sesuai instruksi UAS.</p>
+                </div>
+
+                <div class="w-full lg:w-1/2 bg-slate-950/60 border border-slate-800 rounded-lg p-3.5 flex flex-wrap gap-2 items-center justify-between">
+                    <span class="text-xs text-slate-400 font-medium">Uji Coba Cepat:</span>
+                    <button onclick="setSampleNIM('2454030934')" class="text-xs bg-slate-800 hover:bg-slate-700 text-blue-300 border border-slate-700 px-3 py-1.5 rounded transition">
+                        NIM Anda: <span class="font-mono font-bold">2454030934</span>
+                    </button>
+                    <button onclick="setSampleNIM('2454030934')" class="text-xs bg-slate-800 hover:bg-slate-700 text-blue-300 border border-slate-700 px-3 py-1.5 rounded transition">
+                        NIM Contoh Gambar: <span class="font-mono font-bold">2454030934</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Business Case Context Options -->
+            <div class="mt-5 pt-4 border-t border-slate-800/80">
+                <details class="group">
+                    <summary class="cursor-pointer text-xs font-semibold text-slate-400 hover:text-slate-200 flex items-center justify-between select-none">
+                        <span>Konstruksi Kasus Bisnis (Sistem Informasi Penunjang Keputusan)</span>
+                        <span class="group-open:rotate-180 transition-transform">▼</span>
+                    </summary>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-3 pt-2">
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Nama Variabel x1</label>
+                            <input type="text" id="labelX1" value="Produk X1" oninput="processNIM()" class="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1 text-xs text-slate-200 focus:outline-none focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Nama Variabel x2</label>
+                            <input type="text" id="labelX2" value="Produk X2" oninput="processNIM()" class="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1 text-xs text-slate-200 focus:outline-none focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Nama Kendala 1</label>
+                            <input type="text" id="labelK1" value="Kapasitas Kendala 1" oninput="processNIM()" class="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1 text-xs text-slate-200 focus:outline-none focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Nama Kendala 2</label>
+                            <input type="text" id="labelK2" value="Kapasitas Kendala 2" oninput="processNIM()" class="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1 text-xs text-slate-200 focus:outline-none focus:border-blue-500">
+                        </div>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <!-- Message Box for Alerts -->
+        <div id="alertBox" class="hidden bg-rose-500/10 border border-rose-500/30 text-rose-300 p-4 rounded-xl text-sm flex items-center gap-3">
+            <svg class="w-5 h-5 shrink-0 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <span id="alertMessage">NIM tidak valid.</span>
+        </div>
+
+        <!-- Main Content Area Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Left Column: Nim Parsing & Formulation Rules (5 cols) -->
+            <div class="lg:col-span-5 space-y-6">
+
+                <!-- Rule Breakdown Card (Exact format from Image 1) -->
+                <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <h2 class="text-base font-bold text-white flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                            Aturan Format NIM Model LP Grafik
+                        </h2>
+                        <span class="text-xs bg-slate-800 text-slate-400 px-2.5 py-0.5 rounded-full font-mono" id="currentNimBadge">NIM: -</span>
+                    </div>
+
+                    <div class="space-y-2.5 text-xs text-slate-300 leading-relaxed font-mono bg-slate-950/70 p-4 rounded-lg border border-slate-800/80" id="nimRulesBreakdown">
+                        <!-- Dynamic NIM breakdown lines will be rendered here -->
+                    </div>
+                </div>
+
+                <!-- Mathematical Model Box -->
+                <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-3">
+                    <h2 class="text-base font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-3">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        Formulasi Model Matematis
+                    </h2>
+
+                    <div class="space-y-3 text-sm">
+                        <div class="bg-blue-950/30 border border-blue-800/40 p-3 rounded-lg">
+                            <span class="text-xs font-semibold text-blue-400 uppercase tracking-wider block mb-1">Fungsi Tujuan (Maksimasi Z):</span>
+                            <div class="font-mono text-base text-blue-200 font-bold" id="mathObjective">Z = 0 x1 + 0 x2</div>
+                        </div>
+
+                        <div class="bg-slate-950 p-3 rounded-lg border border-slate-800 space-y-1.5 font-mono">
+                            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block font-sans mb-1">Fungsi Kendala (Constraints):</span>
+                            <div class="text-slate-200" id="mathConstraint1">(1) 0x1 + 0x2 &le; 0</div>
+                            <div class="text-slate-200" id="mathConstraint2">(2) 0x1 + 0x2 &le; 0</div>
+                            <div class="text-slate-400 text-xs pt-1 border-t border-slate-800" id="mathNonNegativity">x1, x2 &ge; 0</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Column: Graph & Evaluation Table (7 cols) -->
+            <div class="lg:col-span-7 space-y-6">
+
+                <!-- Graphic Canvas Card -->
+                <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <div>
+                            <h2 class="text-base font-bold text-white flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                                Grafik Penyelesaian Linear Programming
+                            </h2>
+                            <p class="text-xs text-slate-400 mt-0.5">Area berwarna hijau adalah Daerah Kelayakan (Feasible Region)</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="resetGraphZoom()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded border border-slate-700 transition">Reset Grafik</button>
+                        </div>
+                    </div>
+
+                    <!-- Canvas Container -->
+                    <div class="relative w-full aspect-square sm:aspect-[4/3] bg-slate-950 rounded-lg overflow-hidden border border-slate-800 grid-bg">
+                        <canvas id="lpCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+                        <!-- Canvas Overlay Tooltip -->
+                        <div id="canvasTooltip" class="pointer-events-none absolute hidden bg-slate-900/90 text-white text-xs border border-slate-700 p-2 rounded shadow-xl backdrop-blur font-mono z-20"></div>
+                    </div>
+
+                    <!-- Legend -->
+                    <div class="flex flex-wrap gap-4 text-xs pt-1 justify-center">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded bg-blue-500 inline-block"></span>
+                            <span class="text-slate-300">Kendala 1 (Garis Blue)</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded bg-amber-500 inline-block"></span>
+                            <span class="text-slate-300">Kendala 2 (Garis Amber)</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded bg-emerald-500/50 border border-emerald-400 inline-block"></span>
+                            <span class="text-slate-300">Daerah Feasible</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded-full bg-emerald-400 border border-white inline-block"></span>
+                            <span class="text-slate-300 font-bold text-emerald-400">Titik Optimum</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Corner Points Evaluation Table Card -->
+                <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-4">
+                    <h2 class="text-base font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-3">
+                        <span class="w-2 h-2 rounded-full bg-purple-500"></span>
+                        Evaluasi Titik Sudut (Corner Points)
+                    </h2>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs border-collapse">
+                            <thead>
+                                <tr class="bg-slate-950 text-slate-400 border-b border-slate-800 font-mono">
+                                    <th class="p-2.5">Titik</th>
+                                    <th class="p-2.5">Koordinat (x1, x2)</th>
+                                    <th class="p-2.5">Perhitungan Nilai Z</th>
+                                    <th class="p-2.5">Hasil Z</th>
+                                    <th class="p-2.5">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cornerPointsTableBody" class="divide-y divide-slate-800/60 font-mono text-slate-300">
+                                <!-- Dynamic corner points rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Executive Decision / Recommendation Box -->
+                <div class="bg-gradient-to-r from-emerald-950/50 via-slate-900 to-slate-900 border border-emerald-500/30 rounded-xl p-5 shadow-xl">
+                    <div class="flex items-start gap-4">
+                        <div class="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg text-emerald-400 shrink-0">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <div class="space-y-1">
+                            <h3 class="text-sm font-bold text-emerald-300 uppercase tracking-wider">Hasil Rekomendasi Keputusan (SPK)</h3>
+                            <div class="text-slate-200 text-sm leading-relaxed" id="dssRecommendationText">
+                                Menghitung rekomendasi keputusan optimum...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Global Application Script -->
+    <script>
+        // State store
+        let currentCalculations = null;
+
+        window.onload = function() {
+            processNIM();
+            window.addEventListener('resize', handleCanvasResize);
+        };
+
+        function setSampleNIM(nimStr) {
+            document.getElementById('nimInput').value = nimStr;
+            processNIM();
+        }
+
+        function showAlert(msg) {
+            const box = document.getElementById('alertBox');
+            const txt = document.getElementById('alertMessage');
+            txt.innerText = msg;
+            box.classList.remove('hidden');
+        }
+
+        function hideAlert() {
+            document.getElementById('alertBox').classList.add('hidden');
+        }
+
+        function processNIM() {
+            hideAlert();
+            const nimRaw = document.getElementById('nimInput').value.trim();
+            const cleanNim = nimRaw.replace(/\D/g, '');
+
+            if (cleanNim.length < 10) {
+                showAlert("Nomor Induk Mahasiswa (NIM) harus berupa minimal 10 digit angka.");
+                return;
+            }
+
+            document.getElementById('currentNimBadge').innerText = `NIM: ${cleanNim}`;
+
+            // Parse Digits strictly as per rules 1 - 10
+            // Digit index in 0-based string:
+            // d1, d2: cleanNim[0], cleanNim[1] -> c1
+            // d3, d4: cleanNim[2], cleanNim[3] -> c2
+            // d5: cleanNim[4]
+            // d6: cleanNim[5]
+            // d7: cleanNim[6]
+            // d8: cleanNim[7]
+            // d9: cleanNim[8]
+            // d10: cleanNim[9]
+
+            const d1_d2_val = parseInt(cleanNim.substring(0, 2), 10);
+            const d3_d4_val = parseInt(cleanNim.substring(2, 4), 10);
+
+            const orig_d5 = parseInt(cleanNim[4], 10);
+            const orig_d6 = parseInt(cleanNim[5], 10);
+            const orig_d7 = parseInt(cleanNim[6], 10);
+            const orig_d8 = parseInt(cleanNim[7], 10);
+            const orig_d9 = parseInt(cleanNim[8], 10);
+            const orig_d10 = parseInt(cleanNim[9], 10);
+
+            // Added +1 as per rule 3
+            const mod_d5 = orig_d5 + 1;  // a11
+            const mod_d6 = orig_d6 + 1;  // a12
+            const mod_d7 = orig_d7 + 1;  // a21
+            const mod_d8 = orig_d8 + 1;  // a22
+            const mod_d9 = orig_d9 + 1;  // multiplier p1 for x1
+            const mod_d10 = orig_d10 + 1; // multiplier p2 for x2
+
+            const c1 = d1_d2_val;
+            const c2 = d3_d4_val;
+
+            const a11 = mod_d5;
+            const a12 = mod_d6;
+
+            const b1 = (a11 * mod_d9) + (a12 * mod_d10);
+
+            const a21 = mod_d7;
+            const a22 = mod_d8;
+
+            const b2 = (a21 * mod_d9) + (a22 * mod_d10);
+
+            // Business Case Names
+            const labelX1 = document.getElementById('labelX1').value.trim() || 'x1';
+            const labelX2 = document.getElementById('labelX2').value.trim() || 'x2';
+            const labelK1 = document.getElementById('labelK1').value.trim() || 'Kendala 1';
+            const labelK2 = document.getElementById('labelK2').value.trim() || 'Kendala 2';
+
+            // 1. Render Rules Breakdown exactly matching prompt text & image rules
+            const restDigitsStr = `${orig_d5}${orig_d6}${orig_d7}${orig_d8}${orig_d9}${orig_d10}`;
+            const modDigitsArr = [mod_d5, mod_d6, mod_d7, mod_d8, mod_d9, mod_d10];
+            const modDigitsStr = modDigitsArr.join(';');
+
+            const calcModStr = `(${orig_d5}+1=${mod_d5}; ${orig_d6}+1=${mod_d6}; ${orig_d7}+1=${mod_d7}; ${orig_d8}+1=${mod_d8}; ${orig_d9}+1=${mod_d9}; ${orig_d10}+1=${mod_d10})`;
+
+            const rulesHtml = `
+                <p><strong>1.</strong> digit ke-1 dan ke-2 (<span class="text-blue-400 font-bold">${c1}</span>) merupakan nilai koefisien untuk variabel keputusan 1 (${labelX1}) pada fungsi tujuan</p>
+                <p><strong>2.</strong> digit ke-3 dan ke-4 (<span class="text-blue-400 font-bold">${c2}</span>) merupakan nilai koefisien untuk variabel keputusan 2 (${labelX2}) pada fungsi tujuan</p>
+                <p><strong>3.</strong> digit ke-5 sampai seterusnya ditambahkan 1, sehingga <span class="text-amber-400">${restDigitsStr}</span> menjadi <span class="text-emerald-400">${modDigitsStr}</span> <br><span class="text-slate-400 text-[11px]">${calcModStr}</span></p>
+                <p><strong>4.</strong> masing-masing digit ke-9 (<span class="text-emerald-400">${mod_d9}</span>) dan ke-10 (<span class="text-emerald-400">${mod_d10}</span>) merupakan nilai pengali terhadap x1 & x2 pada koefisien kendala agar didefinisikan sebagai jumlah batas kendala produksi</p>
+                <p><strong>5.</strong> digit ke-5 merupakan nilai koefisien x1 pada kendala 1 yakni <span class="text-blue-300 font-bold">${a11}</span></p>
+                <p><strong>6.</strong> digit ke-6 merupakan nilai koefisien x2 pada kendala 1 yakni <span class="text-blue-300 font-bold">${a12}</span></p>
+                <p><strong>7.</strong> sehingga jumlah batas produksi kendala 1 adalah (${a11}*${mod_d9})+(${a12}*${mod_d10}) = <span class="text-blue-400 font-bold">${b1}</span></p>
+                <p><strong>8.</strong> digit ke-7 merupakan nilai koefisien x1 pada kendala 2 yakni <span class="text-amber-300 font-bold">${a21}</span></p>
+                <p><strong>9.</strong> digit ke-8 merupakan nilai koefisien x2 pada kendala 2 yakni <span class="text-amber-300 font-bold">${a22}</span></p>
+                <p><strong>10.</strong> sehingga jumlah batas produksi kendala 2 adalah (${a21}*${mod_d9})+(${a22}*${mod_d10}) = <span class="text-amber-400 font-bold">${b2}</span></p>
+            `;
+            document.getElementById('nimRulesBreakdown').innerHTML = rulesHtml;
+
+            // 2. Render Math Formulation
+            document.getElementById('mathObjective').innerHTML = `Z = ${c1} ${labelX1} + ${c2} ${labelX2}`;
+            document.getElementById('mathConstraint1').innerHTML = `(1) ${a11}${labelX1} + ${a12}${labelX2} &le; ${b1} <span class="text-xs font-sans text-slate-400">(${labelK1})</span>`;
+            document.getElementById('mathConstraint2').innerHTML = `(2) ${a21}${labelX1} + ${a22}${labelX2} &le; ${b2} <span class="text-xs font-sans text-slate-400">(${labelK2})</span>`;
+            document.getElementById('mathNonNegativity').innerHTML = `${labelX1}, ${labelX2} &ge; 0`;
+
+            // 3. Solve LP Corner Points
+            const corners = calculateCornerPoints(a11, a12, b1, a21, a22, b2, c1, c2);
+
+            currentCalculations = {
+                nim: cleanNim,
+                c1, c2,
+                a11, a12, b1,
+                a21, a22, b2,
+                labelX1, labelX2, labelK1, labelK2,
+                corners
+            };
+
+            // 4. Render Table
+            renderCornerPointsTable(corners, c1, c2, labelX1, labelX2);
+
+            // 5. Render DSS Recommendation
+            renderRecommendation(corners, labelX1, labelX2, c1, c2);
+
+            // 6. Draw Graph
+            drawLpGraph();
+        }
+
+        function calculateCornerPoints(a11, a12, b1, a21, a22, b2, c1, c2) {
+            const rawPoints = [];
+
+            // Origin
+            rawPoints.push({ x1: 0, x2: 0, label: 'O' });
+
+            // Intercepts with axes
+            // Line 1: a11*x1 + a12*x2 = b1
+            if (a11 !== 0) rawPoints.push({ x1: b1 / a11, x2: 0, label: 'Inter 1-X1' });
+            if (a12 !== 0) rawPoints.push({ x1: 0, x2: b1 / a12, label: 'Inter 1-X2' });
+
+            // Line 2: a21*x1 + a22*x2 = b2
+            if (a21 !== 0) rawPoints.push({ x1: b2 / a21, x2: 0, label: 'Inter 2-X1' });
+            if (a22 !== 0) rawPoints.push({ x1: 0, x2: b2 / a22, label: 'Inter 2-X2' });
+
+            // Intersection of Line 1 and Line 2
+            const det = a11 * a22 - a12 * a21;
+            if (Math.abs(det) > 1e-9) {
+                const x1_int = (b1 * a22 - b2 * a12) / det;
+                const x2_int = (a11 * b2 - a21 * b1) / det;
+                rawPoints.push({ x1: x1_int, x2: x2_int, label: 'Potong (1&2)' });
+            }
+
+            const eps = 1e-6;
+            const feasible = [];
+
+            rawPoints.forEach(p => {
+                // Check non-negativity
+                if (p.x1 < -eps || p.x2 < -eps) return;
+
+                // Check constraint 1
+                if ((a11 * p.x1 + a12 * p.x2) > b1 + eps) return;
+
+                // Check constraint 2
+                if ((a21 * p.x1 + a22 * p.x2) > b2 + eps) return;
+
+                // Avoid duplicates
+                const exists = feasible.some(f => Math.abs(f.x1 - p.x1) < 1e-4 && Math.abs(f.x2 - p.x2) < 1e-4);
+                if (!exists) {
+                    const roundedX1 = Math.abs(p.x1) < 1e-6 ? 0 : parseFloat(p.x1.toFixed(4));
+                    const roundedX2 = Math.abs(p.x2) < 1e-6 ? 0 : parseFloat(p.x2.toFixed(4));
+                    const zVal = (c1 * roundedX1) + (c2 * roundedX2);
+                    feasible.push({
+                        x1: roundedX1,
+                        x2: roundedX2,
+                        z: parseFloat(zVal.toFixed(4)),
+                        label: ''
+                    });
+                }
+            });
+
+            // Label feasible points alphabetically A, B, C...
+            // Sort by angle around center or logically for clear visual display
+            feasible.sort((a, b) => {
+                if (a.x1 === 0 && a.x2 === 0) return -1;
+                if (b.x1 === 0 && b.x2 === 0) return 1;
+                const atanA = Math.atan2(a.x2, a.x1);
+                const atanB = Math.atan2(b.x2, b.x1);
+                return atanA - atanB;
+            });
+
+            let maxZ = -Infinity;
+            feasible.forEach((p, index) => {
+                p.label = String.fromCharCode(65 + index); // A, B, C, D...
+                if (p.z > maxZ) {
+                    maxZ = p.z;
+                }
+            });
+
+            feasible.forEach(p => {
+                p.isOptimal = Math.abs(p.z - maxZ) < 1e-4;
+            });
+
+            return feasible;
+        }
+
+        function renderCornerPointsTable(corners, c1, c2, labelX1, labelX2) {
+            const tbody = document.getElementById('cornerPointsTableBody');
+            tbody.innerHTML = '';
+
+            corners.forEach(p => {
+                const tr = document.createElement('tr');
+                tr.className = p.isOptimal 
+                    ? 'bg-emerald-950/40 text-emerald-200 border-l-4 border-l-emerald-500 font-semibold'
+                    : 'hover:bg-slate-800/40';
+
+                const calcStr = `${c1}(${p.x1}) + ${c2}(${p.x2})`;
+                
+                tr.innerHTML = `
+                    <td class="p-2.5 font-bold">${p.label}</td>
+                    <td class="p-2.5">(${p.x1}, ${p.x2})</td>
+                    <td class="p-2.5 text-slate-400">${calcStr}</td>
+                    <td class="p-2.5 font-bold ${p.isOptimal ? 'text-emerald-400' : 'text-slate-200'}">${p.z}</td>
+                    <td class="p-2.5">
+                        ${p.isOptimal 
+                            ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">OPTIMUM</span>'
+                            : '<span class="text-slate-500">Feasible</span>'}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderRecommendation(corners, labelX1, labelX2, c1, c2) {
+            const opt = corners.find(p => p.isOptimal);
+            if (!opt) return;
+
+            const recEl = document.getElementById('dssRecommendationText');
+            recEl.innerHTML = `
+                Berdasarkan hasil analisis metode LP Grafik, keputusan optimal untuk memaksimalkan keuntungan adalah memproduksi 
+                <strong class="text-emerald-300 font-mono text-base">${opt.x1} unit ${labelX1}</strong> dan 
+                <strong class="text-emerald-300 font-mono text-base">${opt.x2} unit ${labelX2}</strong>. 
+                Dengan kombinasi ini, total nilai fungsi tujuan maksimum (<strong class="text-emerald-300 font-mono text-base">Z Maksimum</strong>) yang diperoleh adalah sebesar 
+                <strong class="text-emerald-400 font-mono text-base">${opt.z}</strong>.
+            `;
+        }
+
+        function handleCanvasResize() {
+            if (currentCalculations) {
+                drawLpGraph();
+            }
+        }
+
+        function resetGraphZoom() {
+            drawLpGraph();
+        }
+
+        function drawLpGraph() {
+            if (!currentCalculations) return;
+
+            const canvas = document.getElementById('lpCanvas');
+            const ctx = canvas.getContext('2d');
+            const container = canvas.parentElement;
+
+            const dpr = window.devicePixelRatio || 1;
+            const rect = container.getBoundingClientRect();
+
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.scale(dpr, dpr);
+
+            const width = rect.width;
+            const height = rect.height;
+
+            ctx.clearRect(0, 0, width, height);
+
+            const { a11, a12, b1, a21, a22, b2, corners, labelX1, labelX2 } = currentCalculations;
+
+            // Find scale bounds
+            let maxX = Math.max(b1 / a11, b2 / a21, ...corners.map(c => c.x1)) * 1.25;
+            let maxY = Math.max(b1 / a12, b2 / a22, ...corners.map(c => c.x2)) * 1.25;
+
+            // Enforce minimum bounds for neatness
+            if (!isFinite(maxX) || maxX <= 0) maxX = 20;
+            if (!isFinite(maxY) || maxY <= 0) maxY = 20;
+
+            const padding = { top: 40, right: 30, bottom: 50, left: 50 };
+            const plotW = width - padding.left - padding.right;
+            const plotH = height - padding.top - padding.bottom;
+
+            function toCanvasX(x) {
+                return padding.left + (x / maxX) * plotW;
+            }
+
+            function toCanvasY(y) {
+                return height - padding.bottom - (y / maxY) * plotH;
+            }
+
+            // Draw Grid Lines & Ticks
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = '#334155';
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '11px Inter, sans-serif';
+
+            const numTicks = 6;
+            for (let i = 0; i <= numTicks; i++) {
+                const valX = (maxX / numTicks) * i;
+                const cx = toCanvasX(valX);
+                ctx.beginPath();
+                ctx.moveTo(cx, padding.top);
+                ctx.lineTo(cx, height - padding.bottom);
+                ctx.stroke();
+
+                ctx.fillText(valX.toFixed(1), cx - 10, height - padding.bottom + 18);
+
+                const valY = (maxY / numTicks) * i;
+                const cy = toCanvasY(valY);
+                ctx.beginPath();
+                ctx.moveTo(padding.left, cy);
+                ctx.lineTo(width - padding.right, cy);
+                ctx.stroke();
+
+                if (i > 0) ctx.fillText(valY.toFixed(1), padding.left - 35, cy + 4);
+            }
+
+            // Axes Labels
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = 'bold 12px Inter, sans-serif';
+            ctx.fillText(`${labelX1} (x1) →`, width - padding.right - 80, height - 12);
+
+            ctx.save();
+            ctx.translate(15, padding.top + 60);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText(`↑ ${labelX2} (x2)`, 0, 0);
+            ctx.restore();
+
+            // 1. Draw Feasible Region Polygon (Shaded Emerald)
+            if (corners && corners.length > 0) {
+                ctx.beginPath();
+                corners.forEach((p, idx) => {
+                    const cx = toCanvasX(p.x1);
+                    const cy = toCanvasY(p.x2);
+                    if (idx === 0) ctx.moveTo(cx, cy);
+                    else ctx.lineTo(cx, cy);
+                });
+                ctx.closePath();
+
+                ctx.fillStyle = 'rgba(16, 185, 129, 0.25)';
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#10b981';
+                ctx.setLineDash([4, 4]);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            // 2. Draw Constraint 1 Line (Blue)
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = '#3b82f6';
+            ctx.beginPath();
+            const x1_start = 0;
+            const y1_start = b1 / a12;
+            const x1_end = b1 / a11;
+            const y1_end = 0;
+
+            ctx.moveTo(toCanvasX(x1_start), toCanvasY(y1_start));
+            ctx.lineTo(toCanvasX(x1_end), toCanvasY(y1_end));
+            ctx.stroke();
+
+            // Label Line 1
+            ctx.fillStyle = '#60a5fa';
+            ctx.font = '11px monospace';
+            const mid1_x = x1_end * 0.7;
+            const mid1_y = (b1 - a11 * mid1_x) / a12;
+            ctx.fillText(`(1) ${a11}x1+${a12}x2=${b1}`, toCanvasX(mid1_x) + 5, toCanvasY(mid1_y) - 8);
+
+            // 3. Draw Constraint 2 Line (Amber)
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = '#f59e0b';
+            ctx.beginPath();
+            const x2_start = 0;
+            const y2_start = b2 / a22;
+            const x2_end = b2 / a21;
+            const y2_end = 0;
+
+            ctx.moveTo(toCanvasX(x2_start), toCanvasY(y2_start));
+            ctx.lineTo(toCanvasX(x2_end), toCanvasY(y2_end));
+            ctx.stroke();
+
+            // Label Line 2
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = '11px monospace';
+            const mid2_x = x2_end * 0.35;
+            const mid2_y = (b2 - a21 * mid2_x) / a22;
+            ctx.fillText(`(2) ${a21}x1+${a22}x2=${b2}`, toCanvasX(mid2_x) + 5, toCanvasY(mid2_y) + 14);
+
+            // 4. Draw Main Axes
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#94a3b8';
+            ctx.beginPath();
+            ctx.moveTo(padding.left, padding.top);
+            ctx.lineTo(padding.left, height - padding.bottom);
+            ctx.lineTo(width - padding.right, height - padding.bottom);
+            ctx.stroke();
+
+            // 5. Draw Corner Points & Labels
+            corners.forEach(p => {
+                const cx = toCanvasX(p.x1);
+                const cy = toCanvasY(p.x2);
+
+                if (p.isOptimal) {
+                    // Pulsing glow effect for optimal point
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 14, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(16, 185, 129, 0.3)';
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 7, 0, Math.PI * 2);
+                    ctx.fillStyle = '#34d399';
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 2;
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Label Badge for Optimal Point
+                    ctx.fillStyle = '#064e3b';
+                    ctx.fillRect(cx + 10, cy - 28, 120, 22);
+                    ctx.strokeStyle = '#34d399';
+                    ctx.strokeRect(cx + 10, cy - 28, 120, 22);
+
+                    ctx.fillStyle = '#a7f3d0';
+                    ctx.font = 'bold 11px Inter, sans-serif';
+                    ctx.fillText(`${p.label} (${p.x1}, ${p.x2}) Z=${p.z}`, cx + 14, cy - 13);
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.strokeStyle = '#0f172a';
+                    ctx.lineWidth = 1.5;
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = 'bold 11px Inter, sans-serif';
+                    ctx.fillText(`${p.label} (${p.x1}, ${p.x2})`, cx + 8, cy - 8);
+                }
+            });
+        }
+    </script>
+</body>
+</html>
